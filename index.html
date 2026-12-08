@@ -133,10 +133,10 @@ textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;
 <body>
 <header class="band">
 <h1>From new filings to a ranked watchlist</h1>
-<p class="lede">Every 10-K filed in 2025 arrives. The model has never seen any of them. It scores each one the day after filing and ranks the companies by credit deterioration risk, so analysts know where to look first.</p>
-<span class="sample">Real scores from our stacked model (XGBoost, with market data) on all 724 10-Ks filed in 2025, none of which it saw in training.</span>
+<p class="lede">Here are all 724 10-Ks filed in 2025. The model scores each filing the day after it comes out, then sorts the companies by how likely their credit is to get worse. Analysts can start with the riskiest names at the top.</p>
+<span class="sample">Scores come from our stacked model (XGBoost with market data). It was trained on earlier filings only, so these 2025 10-Ks were not part of its training data.</span>
 <div class="steps" id="steps">
-<div class="step" data-s="0"><b>1</b>New 10-Ks arrive</div>
+<div class="step" data-s="0"><b>1</b>New 10-Ks come in</div>
 <div class="step" data-s="1"><b>2</b>The model scores them</div>
 <div class="step" data-s="2"><b>3</b>Ranked watchlist</div>
 </div>
@@ -167,7 +167,7 @@ textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;
 </div>
 <details>
 <summary>Use your own data</summary>
-<p class="note">Paste a JSON array in the same shape as the sample (name, sub, date, score, numScore, history as {d, s}, outcome, caseType), then apply. Score is a percentile: 90 means riskier than 90% of the 5,751 filings in the 2024–25 test set.</p>
+<p class="note">Paste a JSON array in the same format as the sample (name, sub, date, score, numScore, history as {d, s}, outcome, caseType) and click Apply. Scores are percentiles: a 90 means the filing scored riskier than 90% of the 5,751 filings in the 2024–25 test set.</p>
 <textarea id="paste" spellcheck="false"></textarea>
 <button id="apply" type="button">Apply</button> <span class="err" id="err"></span>
 </details>
@@ -207,7 +207,7 @@ function renderList(){
     $("tallyBox").innerHTML=`<div class="tally"><div><b>${n}</b>flagged of ${all.length}</div><div class="hot"><b>${caught} of ${tot}</b>deteriorations caught</div><div><b>${n?Math.round(caught/n*100):0}%</b>of flagged deteriorated</div></div>`;
     $("ctl").innerHTML=`<label class="ctl" for="th">Flag scores above <input id="th" type="range" min="50" max="99" step="1" value="${th}"> <b class="num">${th}</b></label>`;
     $("th").oninput=e=>{th=+e.target.value;renderList();renderDetail()};
-    $("sub").textContent=`A score of ${th} means riskier than ${th}% of the 5,751 filings (10-Qs and 10-Ks) in the 2024–25 test set. Looking back, here’s how the flags compare with what happened.`;
+    $("sub").textContent=`A score of ${th} means the filing scored riskier than ${th}% of the 5,751 filings (10-Qs and 10-Ks) in the 2024–25 test set. The counts below compare the flags with what actually happened.`;
   }
   $("thead").innerHTML=`<tr>${stage===2?'<th class="rk">#</th>':""}<th>Company</th><th class="hide-s">Filed</th><th style="width:40%">Risk signal</th></tr>`;
   const RANK=new Map(byRisk().map((d,i)=>[d,i+1]));
@@ -226,12 +226,12 @@ function renderList(){
 
 function renderHow(){
   const live=stage===1?phase:-1;
-  const items=[["Read the numbers","Financial ratios, rating history and stock market data, as of the day after filing."],
-    ["Read the text","A fine-tuned language model tags every MD&A passage by topic, and by whether it reads as a risk or a strength."],
-    ["Combine into one signal","Both are combined into a single risk score for the filing."]];
+  const items=[["Read the numbers","Financial ratios, rating history and stock data available on the day after the filing."],
+    ["Read the text","A fine-tuned language model labels each MD&A passage by topic and notes whether it points to risk or to strength."],
+    ["Combine the two","One model takes both sets of inputs and gives the filing a single risk score."]];
   $("detail").innerHTML=`<h2>What happens when a filing is scored</h2>
 <div class="how">${items.map((t,i)=>`<div class="${i===live?"live":""}"><b>${i+1}</b><p><strong>${t[0]}</strong>${t[1]}</p></div>`).join("")}</div>
-<p class="note">Only information that was public by the day after filing is used.</p>`;
+<p class="note">The model only uses information that was public by the day after the filing.</p>`;
 }
 
 function startScoring(){
@@ -288,7 +288,7 @@ function renderDetail(){
   const d=DATA[sel], hot=d.score>=th;
   $("detail").innerHTML=`<div class="d-head"><div><h2>${esc(d.name)}</h2><p>${esc(d.sub||"")} · filed ${esc(d.date)} · scored the next day</p></div>
 <div class="score ${hot?"hot":""}"><div class="big">${esc(d.score)}</div><div class="st">${hot?"Above threshold":"Below threshold"}</div></div></div>
-<div class="sec"><h3>What actually happened at each filing</h3><div class="fig"><svg id="chart" role="img" aria-label="Rating at each of the last ${(d.history||[]).length} filings, with filings followed by credit deterioration marked in red"></svg></div><p class="note">The line is the company’s rating at each filing. A red dot means credit deteriorated within 3 months of that filing. The shaded box is what happened after this filing.</p></div>
+<div class="sec"><h3>Rating at each filing</h3><div class="fig"><svg id="chart" role="img" aria-label="Rating at each of the last ${(d.history||[]).length} filings, with filings followed by credit deterioration marked in red"></svg></div><p class="note">The line tracks the company’s rating at each filing. Red dots mark filings where credit deteriorated within the next 3 months. The shaded box shows what happened after this filing.</p></div>
 ${(d.dr||[]).length?`<div class="sec"><h3>What drove this score</h3>
 <div class="why"><div class="hd">Top 5 factors</div><div class="hd bar">Effect on risk</div><div class="hd r">This filing · typical</div>
 ${(()=>{const mx=Math.max(...d.dr.map(r=>Math.abs(+r.c)),0.0001);return d.dr.map(r=>{const w=Math.round(Math.abs(+r.c)/mx*50),up=+r.c>0;
@@ -296,15 +296,15 @@ return `<div class="nm">${esc(r.l)}<span class="tag">${esc(r.k)}</span>${r.sub?`
 <div class="dv" title="${up?"Raises":"Lowers"} risk"><i class="${up?"up":"dn"}" style="width:${w}%"></i></div>
 <div class="vl"><b>${esc(r.v||"")}</b>${r.t?`<span>typical ${esc(r.t)}</span>`:""}</div>`}).join("")})()}
 </div>
-<div class="legend"><span><i style="background:var(--red)"></i>Pushes risk up</span><span><i style="background:var(--dot)"></i>Pulls risk down</span><span>Longer bar, bigger effect</span></div></div>`:""}
+<div class="legend"><span><i style="background:var(--red)"></i>Raises risk</span><span><i style="background:var(--dot)"></i>Lowers risk</span><span>Longer bars mean a bigger effect</span></div></div>`:""}
 ${d.numScore!=null?`<div class="sec"><h3>What the filing text added</h3><div class="drv">
 <div class="lab">Numbers-only model</div><div><div class="dbar down" style="width:${Math.max(2,+d.numScore)}%"></div></div>
 <div class="lab">Numbers + filing text</div><div><div class="dbar up" style="width:${Math.max(2,+d.score)}%"></div></div></div>
-<p class="note">Scores from two separately trained models, the numbers-only model and the stacked model with text, ranked against the same 5,751 test filings. The gap can differ from the “Filing text” factor above, which is measured inside the stacked model.</p>
+<p class="note">These come from two separate models: one trained on the numbers only, and the stacked model that also reads the text. Both are ranked against the same 5,751 test filings. The difference between the bars won’t always match the “Filing text” factor above, because that factor is measured inside the stacked model.</p>
 </div>`:""}
-<div class="sec"><h3>Looking back: what happened next</h3><div class="out"><b>Credit deteriorated within 3 months?</b><span class="pill ${d.outcome?"red":""}">${d.outcome?"Yes":"No"}</span><span class="pill">${esc(d.caseType||"")}</span></div>
-<p class="note">Shown because these 2025 filings are now in the past. In real use this isn’t known yet.</p></div>
-<p style="margin-top:18px"><button class="ghost" id="again" type="button">Start over with new filings</button></p>`;
+<div class="sec"><h3>What happened next</h3><div class="out"><b>Credit deteriorated within 3 months?</b><span class="pill ${d.outcome?"red":""}">${d.outcome?"Yes":"No"}</span><span class="pill">${esc(d.caseType||"")}</span></div>
+<p class="note">We can show this because the 2025 filings are already in the past. In live use you wouldn’t know this yet.</p></div>
+<p style="margin-top:18px"><button class="ghost" id="again" type="button">Start over</button></p>`;
   $("again").onclick=reset;
   if(ro) ro.disconnect();
   ro=new ResizeObserver(drawChart); ro.observe($("chart"));
