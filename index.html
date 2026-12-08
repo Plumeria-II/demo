@@ -300,7 +300,7 @@ return `<div class="nm">${esc(r.l)}<span class="tag">${esc(r.k)}</span>${r.sub?`
 <div class="vl"><b>${esc(r.v||"")}</b>${r.t?`<span>typical ${esc(r.t)}</span>`:""}</div>`}).join("")})()}
 </div>
 <div class="legend"><span><i style="background:var(--red)"></i>Raises risk</span><span><i style="background:var(--dot)"></i>Lowers risk</span></div>
-<ul class="note keys"><li><b>+13</b>: without this factor, the score would be 13 points lower.</li><li><b>×2.0 odds</b>: this factor makes credit deterioration about twice as likely.</li></ul></div>`:""}
+<ul class="note keys"><li><b>+N</b>: without this factor, the score would be N points lower.</li><li><b>×N odds</b>: this factor makes credit deterioration about N times as likely.</li></ul></div>`:""}
 ${d.numScore!=null?`<div class="sec"><h3>What the filing text added</h3><div class="drv">
 <div class="lab">Numbers-only model</div><div><div class="dbar down" style="width:${Math.max(2,+d.numScore)}%"></div></div>
 <div class="lab">Numbers + filing text</div><div><div class="dbar up" style="width:${Math.max(2,+d.score)}%"></div></div></div>
