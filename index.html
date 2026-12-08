@@ -110,6 +110,7 @@ textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;
 .why .vl{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
 .why .vl b{display:block;font-weight:600;color:var(--ink);white-space:nowrap}
 .why .vl span{font-size:12px;color:var(--muted);white-space:nowrap}
+.keys{margin:8px 0 0;padding-left:18px}.keys li{margin:2px 0}.keys b{color:var(--body)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 @media(max-width:520px){.why{grid-template-columns:minmax(0,1fr) auto;grid-auto-flow:row dense;gap:6px 12px}.why .hd.bar{display:none}.why .dvw{grid-column:1/-1;margin-bottom:10px}.why .nm{grid-column:1}.why .vl{grid-column:2}}
@@ -298,11 +299,11 @@ return `<div class="nm">${esc(r.l)}<span class="tag">${esc(r.k)}</span>${r.sub?`
 <div class="dvw" title="${r.s0!=null?`Without this factor the score would be ${r.s0} instead of ${esc(d.score)}. `:""}It multiplies the odds of credit deterioration by ${Math.exp(+r.c).toFixed(2)}."><div class="dv"><i class="${up?"up":"dn"}" style="width:${w}%"></i></div><span class="mag ${up?"up":""}">${r.s0!=null?(()=>{const k=+d.score-r.s0;return (k>0?"+":k<0?"−":"±")+Math.abs(k)})():""}<small>×${(()=>{const e=Math.exp(+r.c);return e>=10?e.toFixed(0):e>=1?e.toFixed(1):e.toFixed(2)})()} odds</small></span></div>
 <div class="vl"><b>${esc(r.v||"")}</b>${r.t?`<span>typical ${esc(r.t)}</span>`:""}</div>`}).join("")})()}
 </div>
-<div class="legend"><span><i style="background:var(--red)"></i>Raises risk</span><span><i style="background:var(--dot)"></i>Lowers risk</span><span>+13 = the score would be 13 points lower without this factor. ×2.0 odds = the factor doubles the odds of credit deterioration. Near the top of the list the score barely moves, because the filing would still rank among the riskiest.</span></div></div>`:""}
+<div class="legend"><span><i style="background:var(--red)"></i>Raises risk</span><span><i style="background:var(--dot)"></i>Lowers risk</span></div>
+<ul class="note keys"><li><b>+13</b>: without this factor, the score would be 13 points lower.</li><li><b>×2.0 odds</b>: this factor makes credit deterioration about twice as likely.</li></ul></div>`:""}
 ${d.numScore!=null?`<div class="sec"><h3>What the filing text added</h3><div class="drv">
 <div class="lab">Numbers-only model</div><div><div class="dbar down" style="width:${Math.max(2,+d.numScore)}%"></div></div>
 <div class="lab">Numbers + filing text</div><div><div class="dbar up" style="width:${Math.max(2,+d.score)}%"></div></div></div>
-<p class="note">These come from two separate models: one trained on the numbers only, and the stacked model that also reads the text. Both are ranked against the same 5,751 test filings. The difference between the bars won’t always match the “Filing text” factor above, because that factor is measured inside the stacked model.</p>
 </div>`:""}
 <div class="sec"><h3>What happened next</h3><div class="out"><b>Credit deteriorated within 3 months?</b><span class="pill ${d.outcome?"red":""}">${d.outcome?"Yes":"No"}</span><span class="pill">${esc(d.caseType||"")}</span></div>
 <p class="note">We can show this because the 2025 filings are already in the past. In live use you wouldn’t know this yet.</p></div>
